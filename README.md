@@ -104,6 +104,8 @@ The main settings are:
 | `REDDIT_RATE_STATE_FILE` | Shared Reddit rate-budget state |
 | `REDDIT_STATE_FILE`, `REDDIT_REPUTATION_STATE_FILE`, `REDDIT_MODMAIL_STATE_FILE` | Persistent stores for service, reputation and Modmail state |
 
+The DM and moderation model defaults are `gpt-6-luna` with `low` reasoning effort. Explicit legacy GPT-5.6 Luna and GPT-5 Nano model settings migrate to GPT-6 Luna. When the existing model was GPT-5 Nano, the effort is migrated to `none`; the legacy `minimal` effort is also normalised to `none`.
+
 `REDDIT_MODERATION_ENABLED` defaults to `false`. Enabling direct-message handling also requires moderation to be enabled. The `.env.example` covers the additional cadence, review, media, state-file and reputation settings.
 
 Keep `.env` and the `data/` directory private. Each service uses its own API token; the other bots authenticate to Mae Reddit with `REDDIT_INTERNAL_API_TOKEN`.

@@ -34,7 +34,7 @@ const temp = async (): Promise<string> => {
 };
 
 const cfg: RedditModerationCfg = {
-  ai: { key: 'test', model: 'gpt-5.6-luna', effort: 'low' },
+  ai: { key: 'test', model: 'gpt-6-luna', effort: 'low' },
   stateFile: '/tmp/reputation.pb',
   batchSize: 100,
   scoreBatchSize: 100,

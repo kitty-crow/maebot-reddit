@@ -52,8 +52,12 @@ const enabled = (name: string): boolean => {
   throw new Error(`${name} must be true or false`);
 };
 
+const model = (raw: string | null): string =>
+  raw === null || raw === 'gpt-5.6-luna' || raw === 'gpt-5-nano' ? 'gpt-6-luna' : raw;
+
 const effort = (name: string, fallback: ModerationAiCfg['effort']): ModerationAiCfg['effort'] => {
   const value = opt(name, fallback);
+  if (value === 'minimal') return 'none';
   if (value === 'none' || value === 'low' || value === 'medium' || value === 'high' || value === 'xhigh' || value === 'max') return value;
   throw new Error(`${name} is not a supported reasoning effort`);
 };
@@ -116,11 +120,12 @@ export const redditConfig = (): RedditCfg => ({
 
 export const redditModerationConfig = (): RedditModerationCfg | null => {
   if (!enabled('REDDIT_MODERATION_ENABLED')) return null;
+  const configuredModel = maybe('REDDIT_MODERATION_MODEL');
   return {
     ai: {
       key: req('OPENAI_API_KEY'),
-      model: req('REDDIT_MODERATION_MODEL'),
-      effort: effort('REDDIT_MODERATION_EFFORT', 'low'),
+      model: model(configuredModel),
+      effort: configuredModel === 'gpt-5-nano' ? 'none' : effort('REDDIT_MODERATION_EFFORT', 'low'),
     },
     stateFile: resolve(process.cwd(), opt('REDDIT_REPUTATION_STATE_FILE', 'data/reputation.pb')),
     batchSize: Math.min(100, positive('REDDIT_MODERATION_BATCH_SIZE', '100')),
@@ -131,11 +136,12 @@ export const redditModerationConfig = (): RedditModerationCfg | null => {
 
 export const redditDmConfig = (): RedditDmCfg | null => {
   if (!enabled('REDDIT_DM_ENABLED')) return null;
+  const configuredModel = maybe('REDDIT_DM_MODEL');
   return {
     replyAi: {
       key: req('OPENAI_API_KEY'),
-      model: opt('REDDIT_DM_MODEL', 'gpt-5.6-luna'),
-      effort: effort('REDDIT_DM_EFFORT', 'low'),
+      model: model(configuredModel),
+      effort: configuredModel === 'gpt-5-nano' ? 'none' : effort('REDDIT_DM_EFFORT', 'low'),
     },
     persona: req('REDDIT_MAE_PERSONA'),
     stateFile: resolve(process.cwd(), opt('REDDIT_DM_STATE_FILE', 'data/directMessages.pb')),
